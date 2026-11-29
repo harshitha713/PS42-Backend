@@ -1,0 +1,129 @@
+
+services:
+  - type: web
+    name: ps42-eureka
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./EurekaServer42/Dockerfile
+    dockerContext: .
+
+  - type: web
+    name: ps42-auth
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./AuthService42/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: ps42-auth-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: ps42-auth-db
+          property: password
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: http://ps42-eureka:8761/eureka
+
+  - type: web
+    name: ps42-campaign
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./CampaignService42/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: ps42-campaign-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: ps42-campaign-db
+          property: password
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: http://ps42-eureka:8761/eureka
+
+  - type: web
+    name: ps42-payment
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./PaymentService42/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: ps42-payment-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: ps42-payment-db
+          property: password
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: http://ps42-eureka:8761/eureka
+
+  - type: web
+    name: ps42-contribution
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./ContributionService42/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: ps42-contribution-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: ps42-contribution-db
+          property: password
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: http://ps42-eureka:8761/eureka
+      - key: PAYMENT_SERVICE_URL
+        value: http://ps42-payment:8084
+      - key: CAMPAIGN_SERVICE_URL
+        value: http://ps42-campaign:8082
+
+  - type: web
+    name: ps42-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./ApiGateway42/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        value: http://ps42-eureka:8761/eureka
+
+databases:
+  - name: ps42-auth-db
+    plan: free
+    region: singapore
+    databaseName: ps42_auth_db
+
+  - name: ps42-campaign-db
+    plan: free
+    region: singapore
+    databaseName: ps42_campaign_db
+
+  - name: ps42-payment-db
+    plan: free
+    region: singapore
+    databaseName: ps42_payment_db
+
+  - name: ps42-contribution-db
+    plan: free
+    region: singapore
+    databaseName: ps42_contribution_db
